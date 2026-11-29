@@ -30,10 +30,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       # The crate compiles in the publish step: `waterui-text/system-fonts`
       # links fontconfig, which the runner does not ship headers for.
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libfontconfig1-dev
+      - name: Setup Linux dependencies
+        uses: water-rs/.github/.github/actions/setup-linux-deps@main
+        with:
+          profile: minimal
+          runtime-fonts: "false"
       # Mint a short-lived crates.io token from the GitHub OIDC identity
       # instead of a stored CARGO_REGISTRY_TOKEN (trusted publishing is
       # configured per crate on crates.io).
@@ -57,10 +58,11 @@ jobs:
         with:
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libfontconfig1-dev
+      - name: Setup Linux dependencies
+        uses: water-rs/.github/.github/actions/setup-linux-deps@main
+        with:
+          profile: minimal
+          runtime-fonts: "false"
       - uses: MarcoIeni/release-plz-action@v0.5
         id: release-plz
         with:
