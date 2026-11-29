@@ -43,19 +43,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       # The test graph pulls `waterui-testing`, which builds the backend stack
       # (winit, wayland, gtk), and the gallery renders through wgpu — on a
-      # headless runner that is llvmpipe/lavapipe, which is what
-      # mesa-vulkan-drivers and libvulkan1 provide. The typesetting tests lay
+      # headless runner that is llvmpipe/lavapipe, provisioned via
+      # `setup-linux-deps` with `gpu: "true"`. The typesetting tests lay
       # formulae out against the STIX Two Math face and read its OpenType MATH
-      # table, but Ubuntu's `fonts-stix` package only ships the older STIX 1.x
-      # family (STIXGeneral, STIXMath — no STIX Two Math) and the Windows
-      # runner image ships no math font at all, so the font is downloaded from
-      # the pinned upstream release and verified by hash instead; macOS ships
-      # the face already.
-      - name: Install Linux dependencies
+      # table, so the font is downloaded from the pinned upstream release and
+      # verified by hash; macOS ships the face already.
+      - name: Setup Linux dependencies
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y nasm libasound2-dev libva-dev libfontconfig1-dev libgbm-dev libxcb1-dev libglib2.0-dev libpango1.0-dev libgdk-pixbuf-2.0-dev libgtk-4-dev libpipewire-0.3-dev libudev-dev libegl-dev libwayland-dev libxkbcommon-dev mesa-vulkan-drivers libvulkan1 fonts-noto-core spirv-tools
+        uses: water-rs/.github/.github/actions/setup-linux-deps@main
+        with:
+          profile: desktop
+          gpu: "true"
+          runtime-fonts: "true"
       # shaderloom compiles the WGSL waterui-graphics ships to DXIL on
       # Windows; the runner image does not ship dxc.
       - name: Install DirectX Shader Compiler
@@ -123,10 +122,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y nasm libasound2-dev libva-dev libfontconfig1-dev libgbm-dev libxcb1-dev libglib2.0-dev libpango1.0-dev libgdk-pixbuf-2.0-dev libgtk-4-dev libpipewire-0.3-dev libudev-dev libegl-dev libwayland-dev libxkbcommon-dev mesa-vulkan-drivers libvulkan1 fonts-noto-core spirv-tools
+      - name: Setup Linux dependencies
+        uses: water-rs/.github/.github/actions/setup-linux-deps@main
+        with:
+          profile: desktop
+          gpu: "true"
+          runtime-fonts: "true"
       - name: Install STIX Two Math
         uses: ./.github/actions/install-stix-two-math
       - uses: Swatinem/rust-cache@v2
@@ -162,10 +163,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y nasm libasound2-dev libva-dev libfontconfig1-dev libgbm-dev libxcb1-dev libglib2.0-dev libpango1.0-dev libgdk-pixbuf-2.0-dev libgtk-4-dev libpipewire-0.3-dev libudev-dev libegl-dev libwayland-dev libxkbcommon-dev mesa-vulkan-drivers libvulkan1 fonts-noto-core spirv-tools
+      - name: Setup Linux dependencies
+        uses: water-rs/.github/.github/actions/setup-linux-deps@main
+        with:
+          profile: desktop
+          gpu: "true"
+          runtime-fonts: "true"
       - name: Install STIX Two Math
         uses: ./.github/actions/install-stix-two-math
       - uses: Swatinem/rust-cache@v2
