@@ -9,9 +9,10 @@ use alloc::vec::Vec;
 
 use kurbo::{BezPath, PathEl};
 use nami::Computed;
-use waterui_core::layout::{Affine2, Point};
+use waterui_core::layout::Point;
 use waterui_graphics::canvas::{Cx, DrawingCx, Font, Glyph, GlyphRun, Path};
 use waterui_graphics::color::WorkingColor;
+use waterui_layout::Affine2;
 
 use crate::layout::{MathLayout, Placed};
 
