@@ -6,7 +6,7 @@ use alloc::sync::Arc;
 use core::cell::RefCell;
 
 use nami::SignalExt as _;
-use nami::signal::IntoComputed;
+use nami::signal::IntoSignal;
 use peniko::{Blob, FontData};
 use suiteki::Str;
 use waterui_core::layout::Size;
@@ -68,7 +68,7 @@ impl Math {
     /// The source takes a signal, so a formula bound to state updates without
     /// its subtree being rebuilt.
     #[must_use]
-    pub fn new(source: impl IntoComputed<Str>) -> Self {
+    pub fn new(source: impl IntoSignal<Str>) -> Self {
         Self {
             source: source.into_computed(),
             style: MathStyle::Text,
