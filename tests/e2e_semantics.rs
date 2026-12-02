@@ -125,7 +125,7 @@ fn an_application_label_wins_over_the_speech(app: &mut SemanticApp) {
 /// freeze at the sentence it had when its subtree was built.
 #[waterui::test]
 fn the_published_speech_follows_the_source_signal(ui: UiBuilder) {
-    let source = Binding::new(Str::from_static(FRACTION));
+    let source = Binding::container(Str::from_static(FRACTION));
     let mounted = source.clone();
     let mut app = ui.mount(move || Math::new(mounted.clone()));
 
