@@ -80,13 +80,13 @@ pub fn speak(mathml: &str) -> Result<String, SpeechError> {
         if ready.get() {
             return Ok(());
         }
-        libmathcat::set_rules_dir(RULES_ROOT.to_string())
+        libmathcat::set_rules_dir(RULES_ROOT)
             .map_err(|error| SpeechError::Rules(libmathcat::errors_to_string(&error)))?;
         ready.set(true);
         Ok(())
     })?;
 
-    libmathcat::set_mathml(mathml.to_string())
+    libmathcat::set_mathml(mathml)
         .map_err(|error| SpeechError::Markup(libmathcat::errors_to_string(&error)))?;
     let spoken = libmathcat::get_spoken_text()
         .map_err(|error| SpeechError::Markup(libmathcat::errors_to_string(&error)))?;
