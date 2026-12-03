@@ -36,7 +36,7 @@ waterui-core = "0.5.0"
 waterui-graphics = { version = "0.5.0", default-features = false }
 waterui-layout = "0.5.0"
 suiteki = { version = "0.1", features = ["nami"] }
-nami = "0.13"
+nami = "0.14"
 # `system-fonts` is what lets a host with no font stack of its own — the native
 # Apple, Android and GTK backends — install a collection at all. A formula is
 # typeset from real faces, so a build carrying this component must be able to
@@ -226,7 +226,3 @@ wgpu-types = { git = "https://github.com/water-rs/wgpu", branch = "fix/metal-sha
 # so it must link the glow 0.18 the branch above carries; its crates.io 0.4.0
 # links 0.17 (water-rs/wgpu-external-frame#43). Drop it with the wgpu entries.
 wgpu-external-frame = { git = "https://github.com/water-rs/wgpu-external-frame", branch = "main" }
-
-nami = { git = "https://github.com/water-rs/nami", branch = "main" }
-nami-core = { git = "https://github.com/water-rs/nami", branch = "main" }
-nami-derive = { git = "https://github.com/water-rs/nami", branch = "main" }
