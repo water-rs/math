@@ -7,8 +7,8 @@
 use core::time::Duration;
 
 use nami::Binding;
-use suiteki::Str;
 use waterui::ViewExt as _;
+use waterui_core::Str;
 use waterui_math::ast::MathStyle;
 use waterui_math::view::Math;
 use waterui_math::{latex, mathml, speech};

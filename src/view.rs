@@ -8,7 +8,7 @@ use core::cell::RefCell;
 use nami::SignalExt as _;
 use nami::signal::IntoSignal;
 use peniko::{Blob, FontData};
-use suiteki::Str;
+use waterui_core::Str;
 use waterui_core::layout::Size;
 use waterui_core::{Computed, Environment, View};
 use waterui_graphics::canvas::{Canvas, Cx, DrawingCx, Font};
@@ -466,7 +466,7 @@ fn accessibility_speech(source: &Str, style: MathStyle) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use suiteki::Str;
+    use waterui_core::Str;
     use waterui_core::{Environment, View};
     use waterui_text::FontCollection;
 

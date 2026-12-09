@@ -18,7 +18,7 @@ use pulldown_latex::Storage;
 use pulldown_latex::event::{
     Content, DelimiterType, Event, Font, Grouping, ScriptType, StateChange, Visual,
 };
-use suiteki::Str;
+use waterui_core::Str;
 
 use crate::ast::{MathClass, MathItem, MathVariant, Operator};
 

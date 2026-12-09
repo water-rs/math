@@ -12,7 +12,7 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
-use suiteki::Str;
+use waterui_core::Str;
 
 /// How an atom relates to its neighbours.
 ///
