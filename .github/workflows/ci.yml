@@ -109,6 +109,17 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run "${{ steps.test-fonts.outputs.script }}"
       - uses: taiki-e/install-action@nextest
+      # The Windows Server 2022 image's system WARP misexecutes optimized DXIL
+      # shaders (water-rs/waterui#3093); stage NuGet WARP 1.0.21 next to the
+      # compiled test executables before running GPU tests.
+      - name: Build Windows test executables
+        if: runner.os == 'Windows'
+        run: cargo nextest run --workspace --all-targets --all-features --no-run
+      - name: Install current WARP
+        if: runner.os == 'Windows'
+        uses: water-rs/waterui/.github/actions/install-warp@main
+        with:
+          profile-dirs: target/debug
       - run: cargo nextest run --workspace --all-targets --all-features
       # nextest-style `--all-targets` does not run doctests; the lib's doctest
       # examples are part of this crate's contract.
