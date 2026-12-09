@@ -1,21 +1,15 @@
-//! The gallery: every construct the crate lays out, rendered to PNG through
-//! both offscreen engines.
+//! Formula rendering tests across both offscreen engines.
 //!
 //! `OffscreenRenderer::new()` is the GPU pipeline a live surface uses and
 //! `OffscreenRenderer::cpu()` is the CPU rasteriser; drawing the same
-//! `Drawing` through both is also what exercises the engine-scoped font
-//! registration — a registration made on one engine means nothing on the other,
-//! and each renderer makes its own.
-//!
-//! The PNGs land in `WATERUI_MATH_GALLERY_DIR` when it is set and in the test
-//! target's temporary directory otherwise, for review after the suite runs.
-
-use std::path::{Path, PathBuf};
+//! `Drawing` through both exercises the engine-scoped font registration —
+//! a registration made on one engine means nothing on the other, and each
+//! renderer makes its own.
 
 use waterui_core::layout::{Rect, Size};
 use waterui_graphics::canvas::Drawing;
 use waterui_graphics::color::WorkingColor;
-use waterui_graphics::{OffscreenRenderer, OffscreenSize};
+use waterui_graphics::{OffscreenImage, OffscreenRenderer, OffscreenSize};
 use waterui_math::ast::MathStyle;
 use waterui_math::view::{DEFAULT_MATH_FAMILY, Typeset};
 use waterui_text::FontCollection;
@@ -46,22 +40,8 @@ const GALLERY: &[(&str, &str)] = &[
     ("product", r"\prod_{i=1}^{n} i = n!"),
 ];
 
-fn output_directory() -> PathBuf {
-    let directory = std::env::var("WATERUI_MATH_GALLERY_DIR").map_or_else(
-        |_| PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("waterui-math-gallery"),
-        PathBuf::from,
-    );
-    std::fs::create_dir_all(&directory)
-        .unwrap_or_else(|error| panic!("could not create {}: {error}", directory.display()));
-    directory
-}
-
-fn artifacts_directory() -> Option<PathBuf> {
-    std::env::var_os("WATERUI_TEST_ARTIFACTS_DIR").map(|dir| PathBuf::from(dir).join("math"))
-}
-
-/// A formula on white, in a box of `size`: the gallery is reviewed as images,
-/// and a transparent ground lets a hole in a glyph read as the absence it is.
+/// A formula on white, in a box of `size`: a transparent ground would let a
+/// hole in a glyph go unnoticed.
 fn on_white(typeset: &Typeset, size: Size) -> Drawing {
     Drawing::record(size, |cx| {
         cx.fill(Rect::from_size(size), WorkingColor::WHITE);
@@ -69,10 +49,23 @@ fn on_white(typeset: &Typeset, size: Size) -> Drawing {
     })
 }
 
+fn assert_rendered_formula(name: &str, backend: &str, image: &OffscreenImage, size: OffscreenSize) {
+    assert_eq!(image.width(), size.width(), "{name} ({backend}) width");
+    assert_eq!(image.height(), size.height(), "{name} ({backend}) height");
+    let has_ink = image
+        .rgba8()
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .any(|px| px[0] < 240 || px[1] < 240 || px[2] < 240);
+    assert!(
+        has_ink,
+        "{name} ({backend}) rendered without visible ink on white ground"
+    );
+}
+
 #[test]
 fn renders_the_formula_gallery_on_both_engines() {
-    let directory = output_directory();
-    let artifacts = artifacts_directory();
     let gpu =
         OffscreenRenderer::new().expect("the formula gallery requires a GPU engine on this host");
     let cpu = OffscreenRenderer::cpu().expect("the formula gallery requires the CPU rasteriser");
@@ -92,59 +85,17 @@ fn renders_the_formula_gallery_on_both_engines() {
         // One drawing renders on both engines, each registering the math face
         // for itself.
         let drawing = on_white(&typeset, size);
-        let case_dir = artifacts.as_ref().map(|root| {
-            let dir = root.join(name);
-            std::fs::create_dir_all(&dir)
-                .unwrap_or_else(|error| panic!("could not create {}: {error}", dir.display()));
-            dir
-        });
 
-        let image = gpu
+        let gpu_image = gpu
             .render_drawing(&drawing, pixels)
             .unwrap_or_else(|error| panic!("could not render {source} on the GPU engine: {error}"));
-        let path = directory.join(format!("{name}_gpu.png"));
-        image
-            .save_png(&path)
-            .unwrap_or_else(|error| panic!("could not write {}: {error}", path.display()));
-        if let Some(dir) = &case_dir {
-            let canonical = dir.join("gpu.png");
-            image
-                .save_png(&canonical)
-                .unwrap_or_else(|error| panic!("could not write {}: {error}", canonical.display()));
-        }
-        println!("saved {}", path.display());
+        assert_rendered_formula(name, "gpu", &gpu_image, pixels);
 
-        let image = cpu
+        let cpu_image = cpu
             .render_drawing(&drawing, pixels)
             .unwrap_or_else(|error| {
                 panic!("could not render {source} on the CPU rasteriser: {error}")
             });
-        let path = directory.join(format!("{name}_cpu.png"));
-        image
-            .save_png(&path)
-            .unwrap_or_else(|error| panic!("could not write {}: {error}", path.display()));
-        if let Some(dir) = &case_dir {
-            let canonical = dir.join("cpu.png");
-            image
-                .save_png(&canonical)
-                .unwrap_or_else(|error| panic!("could not write {}: {error}", canonical.display()));
-        }
-        println!("saved {}", path.display());
+        assert_rendered_formula(name, "cpu", &cpu_image, pixels);
     }
-}
-
-/// A PNG stays out of the repository: it is a render artifact, so the path is
-/// under `target/` next to the binaries.
-#[test]
-fn gallery_output_directory_defaults_under_target() {
-    // `WATERUI_MATH_GALLERY_DIR` is the override for a human reviewing images.
-    if std::env::var("WATERUI_MATH_GALLERY_DIR").is_err() {
-        assert!(output_directory().is_absolute());
-    }
-}
-
-#[test]
-fn gallery_directory_is_created_on_first_use() {
-    let directory = output_directory();
-    assert!(Path::new(&directory).is_dir());
 }
