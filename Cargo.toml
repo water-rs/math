@@ -36,7 +36,6 @@ multiple_crate_versions = { level = "allow", priority = 1 }
 waterui-core = "0.5.0"
 waterui-graphics = { version = "0.5.0", default-features = false }
 waterui-layout = "0.5.0"
-suiteki = { version = "0.1", features = ["nami"] }
 nami = "0.14"
 # `system-fonts` is what lets a host with no font stack of its own — the native
 # Apple, Android and GTK backends — install a collection at all. A formula is
