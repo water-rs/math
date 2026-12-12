@@ -23,5 +23,5 @@ undocumented_unsafe_blocks = "warn"
 multiple_crate_versions = { level = "allow", priority = 1 }
 
 [dependencies]
-waterui = "0.5.2"
+waterui = ">=0.5.2, <0.7"
 waterui-math = { path = "../.." }

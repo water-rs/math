@@ -33,15 +33,15 @@ undocumented_unsafe_blocks = "warn"
 multiple_crate_versions = { level = "allow", priority = 1 }
 
 [dependencies]
-waterui-core = "0.5.0"
-waterui-graphics = { version = "0.5.0", default-features = false }
-waterui-layout = "0.5.0"
+waterui-core = ">=0.5.0, <0.7"
+waterui-graphics = { version = ">=0.5.0, <0.7", default-features = false }
+waterui-layout = ">=0.5.0, <0.7"
 nami = "0.14"
 # `system-fonts` is what lets a host with no font stack of its own — the native
 # Apple, Android and GTK backends — install a collection at all. A formula is
 # typeset from real faces, so a build carrying this component must be able to
 # reach them.
-waterui-text = { version = "0.5.0", features = ["system-fonts"] }
+waterui-text = { version = ">=0.5.0, <0.7", features = ["system-fonts"] }
 kurbo = "0.13"
 peniko = "0.6"
 ttf-parser = "0.25"
@@ -63,12 +63,12 @@ tracing = "0.1.44"
 # The gallery tests render through both offscreen engines: `gpu` for the GPU
 # pipeline a live surface uses, `cpu` for the CPU rasteriser pictures go
 # through.
-waterui-graphics = { version = "0.5.0", default-features = false, features = [
+waterui-graphics = { version = ">=0.5.0, <0.7", default-features = false, features = [
     "gpu",
     "cpu",
 ] }
-waterui = "0.5.0"
-waterui-testing = "0.5.0"
+waterui = ">=0.5.0, <0.7"
+waterui-testing = ">=0.5.0, <0.7"
 
 # The formula font. Layout reads the OpenType `MATH` table, so a face without
 # one cannot lay out a formula at all; this is the default the component asks
